@@ -15,7 +15,7 @@ Requires Node.js 22.13 or newer (Node.js 24 recommended).
 
 On macOS you can also open `Start ForeTrack.command` after installing Node.js. Keep its terminal window open while using the website.
 
-No ChatGPT account is needed. Register with a name, email, and password. The local SQLite database is created automatically in `data/foretrack.sqlite`. Your records stay saved after refreshing or restarting. The source download contains no existing accounts, passwords, or personal records.
+Register with a name, email, and password. The local SQLite database is created automatically in `data/foretrack.sqlite`. Your records stay saved after refreshing or restarting. The source download contains no existing accounts, passwords, or personal records.
 
 ## Features and grading demonstration
 
@@ -61,7 +61,7 @@ With the local server running, run `npm test` in another terminal. The test crea
 
 ## Hosting
 
-This is a standalone Node.js/Next.js application, not the earlier Sites/ChatGPT-login prototype. It has not been published. Use a Node host with persistent writable storage for the SQLite database; a static file host is insufficient. For deployment, set `HOST=0.0.0.0`, `PORT` as required, `APP_ORIGIN` to the exact HTTPS origin, and `FORETRACK_DB_PATH` to a persistent volume path. Keep HTTPS enabled. Production cookies are secure by default. `npm start` relaxes the Secure cookie flag only when it binds to loopback for a local demonstration.
+This is a standalone Node.js/Next.js application. The website runs locally; online hosting is not configured. Use a Node host with persistent writable storage for the SQLite database; a static file host is insufficient. For deployment, set `HOST=0.0.0.0`, `PORT` as required, `APP_ORIGIN` to the exact HTTPS origin, and `FORETRACK_DB_PATH` to a persistent volume path. Keep HTTPS enabled. Production cookies are secure by default. `npm start` relaxes the Secure cookie flag only when it binds to loopback for a local demonstration.
 
 Back up the SQLite database before moving hosts. Never upload `.env.local`, `data/`, or local test accounts to a public source repository.
 
