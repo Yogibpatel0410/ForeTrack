@@ -1,0 +1,7 @@
+import {z} from 'zod';
+import {randomUUID} from 'node:crypto';
+import {db} from '../../../../lib/database';
+import {allowAttempt,hashPassword,createSession,sameOrigin,hashToken} from '../../../../lib/auth';
+export const runtime='nodejs';
+const schema=z.object({name:z.string().trim().min(2).max(70),email:z.string().trim().email().max(254).transform(s=>s.toLowerCase()),password:z.string().min(8,'Use at least 8 characters.').max(128)});
+export async function POST(req:Request){if(!sameOrigin(req))return Response.json({error:'Invalid request origin.'},{status:403});try{const parsed=schema.safeParse(await req.json());if(!parsed.success)return Response.json({error:parsed.error.issues[0].message},{status:400});const {name,email,password}=parsed.data;if(!allowAttempt('register:'+hashToken(email)))return Response.json({error:'Too many attempts. Please wait 15 minutes.'},{status:429});if(db().prepare('SELECT id FROM users WHERE email=?').get(email))return Response.json({error:'An account already uses this email. Please log in.'},{status:409});const hash=await hashPassword(password);const id=randomUUID();try{db().prepare('INSERT INTO users(id,name,email,password_hash,created_at) VALUES(?,?,?,?,?)').run(id,name,email,hash,new Date().toISOString())}catch{return Response.json({error:'Unable to create that account. Try logging in or use another email.'},{status:409})}await createSession(id);return Response.json({ok:true},{status:201})}catch{return Response.json({error:'Unable to create your account. Please try again.'},{status:500})}}

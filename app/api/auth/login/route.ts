@@ -1,0 +1,6 @@
+import {z} from 'zod';
+import {db} from '../../../../lib/database';
+import {allowAttempt,checkPassword,createSession,sameOrigin,hashToken} from '../../../../lib/auth';
+export const runtime='nodejs';
+const schema=z.object({email:z.string().trim().email().max(254).transform(s=>s.toLowerCase()),password:z.string().min(1).max(128)});
+export async function POST(req:Request){if(!sameOrigin(req))return Response.json({error:'Invalid request origin.'},{status:403});try{const parsed=schema.safeParse(await req.json());if(!parsed.success)return Response.json({error:'Enter a valid email and password.'},{status:400});const {email,password}=parsed.data;if(!allowAttempt('login:'+hashToken(email)))return Response.json({error:'Too many attempts. Please wait 15 minutes.'},{status:429});const user=db().prepare('SELECT id,password_hash FROM users WHERE email=?').get(email) as {id:string,password_hash:string}|undefined;const valid=await checkPassword(password,user?.password_hash||'00000000000000000000000000000000:'+('00'.repeat(64)));if(!user||!valid)return Response.json({error:'Email or password is incorrect.'},{status:401});db().prepare('DELETE FROM auth_attempts WHERE key=?').run('login:'+hashToken(email));await createSession(user.id);return Response.json({ok:true})}catch{return Response.json({error:'Unable to log in. Please try again.'},{status:500})}}
